@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
 import { getColorSet } from '../../colors'
+import { pageColorSet } from '../../pages'
 import { cn } from '../../lib/utils'
 import { Card } from '../ui/card'
-import { POWER_META } from './constants'
+import { LEVEL_META, POWER_META, batteryLevel } from './constants'
 import { fmtBatteryType, fmtKwh, fmtNum, fmtRuntime, fmtStaleAge, fmtTime, isStaleSample, useNowTick } from './format'
 import { SeriesChart } from './history/SeriesChart'
 import type { SnapshotUPS } from './types'
@@ -22,17 +23,26 @@ export function UPSCard({
   const [expanded, setExpanded] = useState(false)
   const meta = POWER_META[ups.power_source] ?? POWER_META.unknown
   const hasData = ups.battery_percent >= 0
-  const cs = getColorSet('teal')
+  const cs = pageColorSet('ups')
   const now = useNowTick()
   const sampledAtMs = ups.sampled_at ? new Date(ups.sampled_at).getTime() : 0
   const isStale = isStaleSample(ups.sampled_at, now)
   const staleAge = isStale && sampledAtMs > 0 ? fmtStaleAge(now - sampledAtMs) : ''
+  const onBattery = ups.power_source === 'battery' || ups.power_source === 'low_battery'
+  // 卡片边框 / hover 光晕表达供电状态，异常卡片在网格里一眼跳出来；市电和已离线（状态过期）保持页面主题色。
+  const frame = isStale
+    ? cs
+    : ups.power_source === 'low_battery'
+      ? getColorSet('rose')
+      : ups.power_source === 'battery'
+        ? getColorSet('amber')
+        : cs
 
   return (
     <Card className={cn(
       'group transition-[transform,box-shadow,border-color,opacity,filter] duration-500 ease-out hover:-translate-y-0.5',
-      cs.border,
-      cs.halo,
+      frame.border,
+      frame.halo,
       isStale && 'opacity-60 saturate-50',
     )}>
       <div className="p-5">
@@ -95,7 +105,8 @@ export function UPSCard({
             />
             <div>
               {hasData ? (
-                <div className={cn('flex items-baseline gap-1 leading-none', meta.text)}>
+                // 「剩余电量」跟电量档位走，和液面同色；供电状态由右上角徽章表达
+                <div className={cn('flex items-baseline gap-1 leading-none', LEVEL_META[batteryLevel(ups.battery_percent)].text)}>
                   <span className="text-[44px] font-semibold tabular-nums tracking-tight sm:text-[52px]">
                     {ups.battery_percent}
                   </span>
@@ -110,7 +121,8 @@ export function UPSCard({
             </div>
           </div>
           <div className="text-right">
-            <div className={cn('text-2xl font-semibold leading-none tabular-nums sm:text-3xl', meta.text)}>
+            {/* 市电时续航只是参考值用中性色；电池供电时它在倒计时，才用状态色强调 */}
+            <div className={cn('text-2xl font-semibold leading-none tabular-nums sm:text-3xl', onBattery ? meta.text : 'text-foreground')}>
               {fmtRuntime(ups.runtime_minutes)}
             </div>
             <div className="mt-1.5 text-[11.5px] text-muted-foreground">预估可供电</div>

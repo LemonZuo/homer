@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getColorSet } from '../colors'
+import { pageColorSet } from '../pages'
 import { Card } from './ui/card'
 import { DevicePanel } from './sms/DevicePanel'
 import { ForwarderManageDrawer } from './sms/ForwarderManageDrawer'
@@ -12,7 +12,7 @@ import { useSmsMessages } from './sms/useSmsMessages'
 import { useSmsSender } from './sms/useSmsSender'
 
 export default function Sms() {
-  const accent = getColorSet('teal')
+  const accent = pageColorSet('sms')
   const [manageOpen, setManageOpen] = useState(false)
   const {
     forwarders,

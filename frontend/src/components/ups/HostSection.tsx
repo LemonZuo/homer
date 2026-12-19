@@ -11,7 +11,7 @@ function HostHeader({ host }: { host: Snapshot }) {
       <span className="text-[14px] font-semibold tracking-tight">{host.host_name}</span>
       <span className="text-[12px] text-muted-foreground">{host.endpoint}</span>
       {!host.reachable && host.upses.length === 0 && (
-        <span className="ml-auto flex items-center gap-1 text-[12px] text-rose-500">
+        <span className="ml-auto flex items-center gap-1 text-[12px] text-rose-600 dark:text-rose-400">
           <AlertTriangle className="h-3.5 w-3.5" />
           {host.error ? '采样失败' : '尚无数据'}
         </span>

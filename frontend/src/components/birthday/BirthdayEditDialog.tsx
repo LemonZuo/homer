@@ -96,7 +96,7 @@ export function BirthdayEditDialog({
             onChange={(v) => setForm((p) => ({ ...p, enabled: v }))}
           />
         </div>
-        {formErr && <p className="text-[12.5px] text-destructive">{formErr}</p>}
+        {formErr && <p className="text-[12.5px] text-rose-600 dark:text-rose-400">{formErr}</p>}
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             取消

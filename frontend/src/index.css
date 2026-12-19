@@ -24,7 +24,8 @@
   --accent: 240 5% 96%;
   --accent-foreground: 240 6% 10%;
 
-  --destructive: 0 72% 51%;
+  /* 与全站错误/告警色 rose 同色相（rose-600），避免出现两种红 */
+  --destructive: 347 77% 50%;
   --destructive-foreground: 0 0% 98%;
 
   --border: 240 6% 90%;
@@ -57,7 +58,8 @@
     --accent: 240 5% 14%;
     --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 62% 50%;
+    /* 填充色保持饱和的 rose-600（白字 4.7:1）；深色下需要红色文字时用 text-rose-400，别用 text-destructive */
+    --destructive: 347 77% 50%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 240 5% 16%;
@@ -91,6 +93,29 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* UPS 电池充电：整块液面从电池底部推上来到当前液位，停一会儿再循环，"往上灌" 即"正在充"。
+   推的距离 = 液面高度，由 BatteryCell 通过 --rise-from 传入；液面被电池外形裁剪，所以看起来是从底部长出来。
+   用 motion-safe: 挂载，系统开了"减弱动态效果"时液面静止在当前液位。 */
+@theme {
+  --animate-charge-rise: charge-rise 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+
+  @keyframes charge-rise {
+    0% {
+      transform: translateY(var(--rise-from));
+      opacity: 0.55;
+    }
+    55%,
+    85% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 0.55;
+    }
+  }
 }
 
 html,

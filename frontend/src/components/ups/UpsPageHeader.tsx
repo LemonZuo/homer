@@ -1,6 +1,6 @@
 import { AlertTriangle, Loader2, RefreshCw, Settings2 } from 'lucide-react'
 
-import { getColorSet } from '../../colors'
+import { pageColorSet } from '../../pages'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/button'
 import { fmtDateTime } from './format'
@@ -10,6 +10,7 @@ interface UpsPageHeaderProps {
     hosts: number
     upses: number
     alerts: number
+    lowBattery: number
   }
   lastSampled: string
   refreshing: boolean
@@ -26,7 +27,7 @@ export function UpsPageHeader({
   onOpenHosts,
   onDemoTap,
 }: UpsPageHeaderProps) {
-  const cs = getColorSet('teal')
+  const cs = pageColorSet('ups')
 
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -42,7 +43,13 @@ export function UpsPageHeader({
         <p className="mt-2 text-[12.5px] text-muted-foreground">
           {stats.hosts} 台机器 / {stats.upses} 台 UPS
           {stats.alerts > 0 && (
-            <span className="ml-2 inline-flex items-center gap-1 text-rose-500">
+            <span
+              className={cn(
+                'ml-2 inline-flex items-center gap-1',
+                // 与 POWER_META 一致：电池供电 amber，有电量过低才升级为 rose
+                stats.lowBattery > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400',
+              )}
+            >
               <AlertTriangle className="h-3 w-3" />
               {stats.alerts} 台正在电池供电
             </span>

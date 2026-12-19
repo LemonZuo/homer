@@ -69,13 +69,15 @@ export function useUpsSnapshots() {
     const hosts = snapshots.length
     let upses = 0
     let alerts = 0
+    let lowBattery = 0
     for (const s of snapshots) {
       for (const u of s.upses) {
         upses++
         if (u.power_source === 'battery' || u.power_source === 'low_battery') alerts++
+        if (u.power_source === 'low_battery') lowBattery++
       }
     }
-    return { hosts, upses, alerts }
+    return { hosts, upses, alerts, lowBattery }
   }, [snapshots])
 
   // 最近一次采样时间(取所有 UPS 里最新的)

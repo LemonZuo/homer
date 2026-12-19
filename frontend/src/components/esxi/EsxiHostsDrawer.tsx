@@ -68,7 +68,7 @@ export function EsxiHostsDrawer({
                           className={cn(
                             'rounded-md px-1.5 py-0.5 text-[11px] font-medium',
                             t.enabled
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                               : 'bg-muted text-muted-foreground',
                           )}
                         >
@@ -84,7 +84,7 @@ export function EsxiHostsDrawer({
                         {t.bastion_id > 0 && (() => {
                           const b = hosts.find((x) => x.id === t.bastion_id)
                           return (
-                            <span className="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-600 dark:text-sky-400">
+                            <span className="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-400">
                               经 {b ? b.name : `#${t.bastion_id}`}
                             </span>
                           )

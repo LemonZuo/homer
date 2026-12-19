@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '../api'
-import { avatarColor, getColorSet } from '../colors'
+import { avatarColor } from '../colors'
+import { pageColorSet } from '../pages'
 import { Card } from './ui/card'
 import { Button } from './ui/button'
 import { cn } from '../lib/utils'
@@ -72,7 +73,7 @@ export default function CdnOps() {
     load()
   }, [load])
 
-  const cs = getColorSet('sky')
+  const cs = pageColorSet('cdnops')
   const empty = !loading && domains.length === 0
 
   return (
@@ -151,7 +152,7 @@ export default function CdnOps() {
                   className={cn(
                     'shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium',
                     https
-                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                       : 'bg-muted text-muted-foreground',
                   )}
                 >

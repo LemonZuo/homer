@@ -4,14 +4,14 @@ export const POWER_META: Record<PowerSource, PowerMeta> = {
   mains: {
     label: '市电供电',
     dot: 'bg-teal-500',
-    text: 'text-teal-600 dark:text-teal-400',
+    text: 'text-teal-700 dark:text-teal-400',
     pill: 'border-teal-500/40 bg-teal-500/10 text-teal-700 dark:text-teal-300',
     pulse: false,
   },
   battery: {
     label: '电池供电',
     dot: 'bg-amber-500',
-    text: 'text-amber-600 dark:text-amber-400',
+    text: 'text-amber-700 dark:text-amber-400',
     pill: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
     pulse: true,
   },
@@ -29,6 +29,23 @@ export const POWER_META: Record<PowerSource, PowerMeta> = {
     pill: 'border-border bg-muted text-muted-foreground',
     pulse: false,
   },
+}
+
+// 电量档位：液面颜色和「剩余电量」大数字共用这一套阈值，只看电量、不看供电状态
+// （供电状态交给徽章 / 卡片边框表达，避免出现"绿液面配黄数字"这种语义打架）。
+export type BatteryLevel = 'ok' | 'mid' | 'low'
+
+export function batteryLevel(percent: number): BatteryLevel {
+  if (percent <= 20) return 'low'
+  if (percent <= 50) return 'mid'
+  return 'ok'
+}
+
+export const LEVEL_META: Record<BatteryLevel, { text: string; top: string; bot: string }> = {
+  // 健康档用 teal（与市电徽章、页面主题色同一种绿），不再和 emerald 混用
+  ok: { text: 'text-teal-700 dark:text-teal-400', top: '#2dd4bf', bot: '#14b8a6' }, // teal-400 → teal-500
+  mid: { text: 'text-amber-700 dark:text-amber-400', top: '#f59e0b', bot: '#b45309' }, // amber-500 → amber-700
+  low: { text: 'text-rose-600 dark:text-rose-400', top: '#f43f5e', bot: '#be123c' }, // rose-500 → rose-700
 }
 
 export const RANGE_OPTIONS = [

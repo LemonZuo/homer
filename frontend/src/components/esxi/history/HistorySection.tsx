@@ -3,6 +3,9 @@ import type { DiskHealth } from '../types'
 import { METRIC_OPTIONS, RANGE_OPTIONS } from './constants'
 import { EsxiSeriesChart } from './EsxiSeriesChart'
 import { useEsxiHistorySeries } from './useEsxiHistorySeries'
+import { pageColorSet } from '../../../pages'
+
+const chip = pageColorSet('esxi').chip
 
 export function HistorySection({
   hostKind,
@@ -27,7 +30,7 @@ export function HistorySection({
               className={cn(
                 'rounded-md border px-2 py-0.5 text-[11px] transition-colors',
                 metric === o.value
-                  ? 'border-[#4f89c0]/60 bg-[#4f89c0]/15 text-[#3d6e9d] dark:text-[#9bc1e0]'
+                  ? chip
                   : 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
               )}
             >
@@ -44,7 +47,7 @@ export function HistorySection({
               className={cn(
                 'rounded-md border px-2 py-0.5 text-[11px] transition-colors',
                 range === o.value
-                  ? 'border-[#4f89c0]/60 bg-[#4f89c0]/15 text-[#3d6e9d] dark:text-[#9bc1e0]'
+                  ? chip
                   : 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
               )}
             >

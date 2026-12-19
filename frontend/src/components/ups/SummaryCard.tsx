@@ -44,7 +44,7 @@ export function SummaryCard({ snapshots }: { snapshots: Snapshot[] }) {
           <span
             className={cn(
               'text-[22px] font-semibold leading-none tabular-nums',
-              alerts > 0 ? 'text-foreground' : 'text-teal-600 dark:text-teal-400',
+              alerts > 0 ? 'text-foreground' : 'text-teal-700 dark:text-teal-400',
             )}
           >
             {agg.mainsCount}
@@ -56,7 +56,7 @@ export function SummaryCard({ snapshots }: { snapshots: Snapshot[] }) {
               <span
                 className={cn(
                   'text-[18px] font-semibold leading-none tabular-nums',
-                  agg.lowCount > 0 ? 'text-rose-500' : 'text-amber-500',
+                  agg.lowCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400',
                 )}
               >
                 {alerts}

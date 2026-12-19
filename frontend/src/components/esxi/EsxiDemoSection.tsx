@@ -35,7 +35,7 @@ export function EsxiDemoSection({ onClose }: { onClose: () => void }) {
             <p className="mt-2 text-[12.5px] text-muted-foreground">
               {stats.hostCnt} 台机器
               {stats.onlineHosts < stats.hostCnt && (
-                <span className="ml-2 inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+                <span className="ml-2 inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
                   <AlertTriangle className="h-3 w-3" />
                   {stats.hostCnt - stats.onlineHosts} 台离线
                 </span>

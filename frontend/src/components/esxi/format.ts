@@ -94,10 +94,10 @@ export function extractErr(e: unknown, fallback: string): string {
 export function tempTone(temp: number, headroom: number): { text: string; bar: string } {
   if (temp < 0) return { text: 'text-muted-foreground', bar: 'bg-muted-foreground/40' }
   if (headroom >= 0 && headroom < 15) return { text: 'text-rose-600 dark:text-rose-400', bar: 'bg-rose-500' }
-  if (headroom >= 0 && headroom < 30) return { text: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-500' }
+  if (headroom >= 0 && headroom < 30) return { text: 'text-amber-700 dark:text-amber-400', bar: 'bg-amber-500' }
   if (temp >= 85) return { text: 'text-rose-600 dark:text-rose-400', bar: 'bg-rose-500' }
-  if (temp >= 70) return { text: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-500' }
-  return { text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' }
+  if (temp >= 70) return { text: 'text-amber-700 dark:text-amber-400', bar: 'bg-amber-500' }
+  return { text: 'text-emerald-700 dark:text-emerald-400', bar: 'bg-emerald-500' }
 }
 
 export function diskStatusPill(status: string) {

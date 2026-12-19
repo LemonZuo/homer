@@ -15,7 +15,7 @@ export function RunLine({ run }: { run: Run }) {
             {triggerLabel(run.trigger)}
           </span>
           {run.skipped && (
-            <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10.5px] font-medium text-amber-600 dark:text-amber-400">
+            <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10.5px] font-medium text-amber-700 dark:text-amber-400">
               跳过
             </span>
           )}
@@ -25,7 +25,7 @@ export function RunLine({ run }: { run: Run }) {
           </span>
         </div>
         {run.skipped && run.err && (
-          <div className="mt-1 break-words rounded-md bg-amber-500/5 px-2 py-1 font-mono text-[11.5px] text-amber-600 dark:text-amber-400">
+          <div className="mt-1 break-words rounded-md bg-amber-500/5 px-2 py-1 font-mono text-[11.5px] text-amber-700 dark:text-amber-400">
             {run.err}
           </div>
         )}

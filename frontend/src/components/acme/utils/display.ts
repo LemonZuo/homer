@@ -12,10 +12,10 @@ import type {
 export const STATUS_STYLE: Record<string, string> = {
 	paused: 'bg-slate-500/10 text-slate-600 dark:text-slate-400',
   pending: 'bg-muted text-muted-foreground',
-  running: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  success: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  running: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
   failed: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
-  retrying: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
+  retrying: 'bg-orange-500/10 text-orange-700 dark:text-orange-400',
 }
 
 export const STATUS_LABEL: Record<string, string> = {

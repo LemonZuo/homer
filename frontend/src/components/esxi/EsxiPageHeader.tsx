@@ -1,6 +1,6 @@
 import { AlertTriangle, Loader2, RefreshCw, Settings2 } from 'lucide-react'
 
-import { getColorSet } from '../../colors'
+import { pageColorSet } from '../../pages'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/button'
 import { fmtDateTime } from './format'
@@ -28,7 +28,7 @@ export function EsxiPageHeader({
   onOpenHosts,
   onDemoTap,
 }: EsxiPageHeaderProps) {
-  const cs = getColorSet('esxi')
+  const cs = pageColorSet('esxi')
 
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -45,7 +45,7 @@ export function EsxiPageHeader({
           <p className="mt-2 text-[12.5px] text-muted-foreground">
             {stats.hostCnt} 台机器
             {stats.onlineHosts < stats.hostCnt && (
-              <span className="ml-2 inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+              <span className="ml-2 inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
                 <AlertTriangle className="h-3 w-3" />
                 {stats.hostCnt - stats.onlineHosts} 台离线
               </span>

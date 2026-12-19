@@ -16,7 +16,7 @@ export function VMsCard({ vms }: { vms: VM[] }) {
         title="虚拟机"
         suffix={
           <span className="text-[11px] tabular-nums text-muted-foreground">
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">{on}</span>
+            <span className="font-semibold text-emerald-700 dark:text-emerald-400">{on}</span>
             <span className="mx-0.5">/</span>
             <span>{vms.length}</span>
             <span className="ml-1">运行中</span>

@@ -1,5 +1,5 @@
 import { Clock, Loader2, RefreshCw } from 'lucide-react'
-import { getColorSet } from '../colors'
+import { pageColorSet } from '../pages'
 import { Card } from './ui/card'
 import { Button } from './ui/button'
 import { cn } from '../lib/utils'
@@ -8,7 +8,7 @@ import { statusOf } from './scheduler/status'
 import { useSchedulerJobs } from './scheduler/useSchedulerJobs'
 
 export default function Scheduler() {
-  const cs = getColorSet('blue')
+  const cs = pageColorSet('scheduler')
   const { jobs, loading, load, runJob } = useSchedulerJobs()
 
   const okCount = jobs.filter((j) => statusOf(j) === 'ok').length
@@ -34,7 +34,7 @@ export default function Scheduler() {
                 共 {jobs.length} 个
               </span>
               {okCount > 0 && (
-                <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   {okCount} 成功
                 </span>

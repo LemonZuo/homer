@@ -14,15 +14,15 @@ export const STATUS_STYLE: Record<JobStatus, { dot: string; text: string; label:
   paused: { dot: 'bg-muted-foreground/50', text: 'text-muted-foreground', label: '模块已禁用', chip: 'bg-muted text-muted-foreground' },
   running: {
     dot: 'bg-sky-500 animate-pulse',
-    text: 'text-sky-600 dark:text-sky-400',
+    text: 'text-sky-700 dark:text-sky-400',
     label: '执行中',
-    chip: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+    chip: 'bg-sky-500/10 text-sky-700 dark:text-sky-400',
   },
   ok: {
     dot: 'bg-emerald-500',
-    text: 'text-emerald-600 dark:text-emerald-400',
+    text: 'text-emerald-700 dark:text-emerald-400',
     label: '上次成功',
-    chip: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+    chip: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
   },
   fail: {
     dot: 'bg-rose-500',
@@ -32,9 +32,9 @@ export const STATUS_STYLE: Record<JobStatus, { dot: string; text: string; label:
   },
   skipped: {
     dot: 'bg-amber-500',
-    text: 'text-amber-600 dark:text-amber-400',
+    text: 'text-amber-700 dark:text-amber-400',
     label: '上次跳过',
-    chip: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+    chip: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
   },
   idle: {
     dot: 'bg-muted-foreground/40',

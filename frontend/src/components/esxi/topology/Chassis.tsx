@@ -159,7 +159,8 @@ export function Chassis({
 
       {/* vSwitch 名嵌入到机箱右上角 (z-10 浮于 strip 之上) */}
       <div
-        className="pointer-events-auto absolute z-10 whitespace-nowrap font-mono text-[10px] font-medium leading-none text-foreground"
+        // 机箱底色固定浅灰 (CHASSIS_BG)，名字也固定深色；跟随主题的 text-foreground 在深色模式下会变成白字看不见
+        className="pointer-events-auto absolute z-10 whitespace-nowrap font-mono text-[10px] font-medium leading-none text-zinc-900"
         style={{ top: 4, right: 4 }}
         title={name}
       >

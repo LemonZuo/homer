@@ -160,7 +160,7 @@ export function CredentialEditDialog({
                           title={pair.key}
                         >
                           {pair.key}
-                          {isRequired && <span className="ml-1 text-rose-500">*</span>}
+                          {isRequired && <span className="ml-1 text-rose-600 dark:text-rose-400">*</span>}
                         </span>
                         {!isRequired && (
                           <button

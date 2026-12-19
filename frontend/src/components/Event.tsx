@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { getColorSet } from '../colors'
+import { pageColorSet } from '../pages'
 import { EventCard } from './event/EventCard'
 import { EventEditDialog } from './event/EventEditDialog'
 import type { EventItem } from './event/types'
@@ -11,7 +11,7 @@ import { ReminderToolbar } from './reminders/ReminderToolbar'
 import { Button } from './ui/button'
 
 export default function Event() {
-  const cs = getColorSet('blue')
+  const cs = pageColorSet('event')
   const { records, loading, notifying, save, remove, toggle, notify } = useEventRecords()
 
   const [kw, setKw] = useState('')

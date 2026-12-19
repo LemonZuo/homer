@@ -7,6 +7,9 @@ import { cn } from '../../../lib/utils'
 import { METRIC_OPTIONS, RANGE_OPTIONS, type MetricKey } from '../constants'
 import { extractErr, fmtKwh } from '../format'
 import type { PowerSource, SeriesPoint } from '../types'
+import { pageColorSet } from '../../../pages'
+
+const chip = pageColorSet('ups').chip
 
 interface EnergySummary {
   energy_wh: number
@@ -83,7 +86,7 @@ export function SeriesChart({
               className={cn(
                 'rounded-md border px-2 py-0.5 text-[11px] transition-colors',
                 metric === o.value
-                  ? 'border-teal-500/60 bg-teal-500/10 text-teal-700 dark:text-teal-300'
+                  ? chip
                   : 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
               )}
             >
@@ -100,7 +103,7 @@ export function SeriesChart({
               className={cn(
                 'rounded-md border px-2 py-0.5 text-[11px] transition-colors',
                 range === o.value
-                  ? 'border-teal-500/60 bg-teal-500/10 text-teal-700 dark:text-teal-300'
+                  ? chip
                   : 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
               )}
             >
@@ -131,7 +134,7 @@ export function SeriesChart({
           </span>
           {energy.covered_sec < energy.window_sec * 0.9 && (
             <span
-              className="text-amber-600 dark:text-amber-400"
+              className="text-amber-700 dark:text-amber-400"
               title={`实际覆盖 ${Math.round(energy.covered_sec / 60)} 分钟 / 窗口 ${Math.round(energy.window_sec / 60)} 分钟`}
             >
               采样有断档
@@ -257,7 +260,7 @@ function SeriesPlot({
       series = [
         {
           label: '功率',
-          stroke: 'rgb(234 88 12)',
+          stroke: 'rgb(14 165 233)', // sky-500：避开电池时段的 amber 底色
           data: points.map((p, i) => ({
             t: ts[i],
             v: p.real_power < 0 ? null : p.real_power,

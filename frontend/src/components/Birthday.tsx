@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { getColorSet } from '../colors'
+import { pageColorSet } from '../pages'
 import { Button } from './ui/button'
 import { BirthdayCard } from './birthday/BirthdayCard'
 import { BirthdayEditDialog } from './birthday/BirthdayEditDialog'
@@ -11,7 +11,7 @@ import { ReminderEmptyState } from './reminders/ReminderEmptyState'
 import { ReminderToolbar } from './reminders/ReminderToolbar'
 
 export default function Birthday() {
-  const cs = getColorSet('orange')
+  const cs = pageColorSet('birthday')
   const { records, loading, notifying, save, remove, toggle, notify } = useBirthdayRecords()
 
   const [kw, setKw] = useState('')

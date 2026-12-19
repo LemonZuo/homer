@@ -121,7 +121,7 @@ export function DeployTargetsEntryDrawer({
                     {(t.bastion_id ?? 0) > 0 && (() => {
                       const b = sshTargets.find((x) => x.id === t.bastion_id)
                       return (
-                        <span className="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-600 dark:text-sky-400">
+                        <span className="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-400">
                           经 {b ? b.name : `#${t.bastion_id}`}
                         </span>
                       )
@@ -218,7 +218,7 @@ export function DeployTargetsEntryDrawer({
                   <CardTitleRow title={t.name}>
                     <EnabledBadge enabled={t.enabled} />
                     {t.skip_tls_verify && (
-                      <span className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      <span className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
                         跳过 TLS
                       </span>
                     )}

@@ -1,5 +1,6 @@
 import { Activity, Bell, CalendarDays, Cake, Cloud, Globe, Layers3, Loader2, LockKeyhole, MessageSquare, RefreshCw, Server, ShieldCheck, TrainFront, Zap } from 'lucide-react'
 import { getColorSet } from '../colors'
+import { pageColorSet } from '../pages'
 import { useModules } from '../lib/modules'
 import { cn } from '../lib/utils'
 import { Button } from './ui/button'
@@ -7,14 +8,15 @@ import { Card } from './ui/card'
 import { Switch } from './ui/switch'
 
 const icons = { ups: Zap, esxi: Server, acme: ShieldCheck, certstore: Cloud, cdnops: Globe, birthday: Cake, event: CalendarDays, sms: MessageSquare, bypass: TrainFront }
-const colors: Record<string, string> = { ups: 'teal', esxi: 'esxi', acme: 'emerald', certstore: 'violet', cdnops: 'sky', birthday: 'orange', event: 'blue', sms: 'teal', bypass: 'indigo' }
+// 模块颜色跟随 pages.ts 的页面主题色；不对应独立页面的模块（bypass 挂在短信页下）单独登记。
+const extraColors: Record<string, string> = { bypass: 'indigo' }
 
 export default function Modules() {
   const { snapshot, loading, error, connected, pending, reload, update } = useModules()
   const modules = snapshot?.modules ?? []
   const groups = [...new Set(modules.map((module) => module.group))]
   const enabledCount = modules.filter((module) => module.enabled).length
-  const cs = getColorSet('blue')
+  const cs = pageColorSet('modules')
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-32 pt-4 sm:px-8 sm:pt-10">
@@ -60,7 +62,7 @@ export default function Modules() {
             <div className="space-y-2.5">
               {modules.filter((module) => module.group === group).map((module) => {
                 const Icon = icons[module.key as keyof typeof icons] ?? Layers3
-                const accent = getColorSet(colors[module.key] ?? 'blue')
+                const accent = extraColors[module.key] ? getColorSet(extraColors[module.key]) : pageColorSet(module.key)
                 const saving = pending.includes(module.key)
                 return (
                   <Card key={module.key} className={cn('overflow-hidden transition-colors', module.enabled && accent.border)}>
@@ -69,10 +71,10 @@ export default function Modules() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <label htmlFor={`module-${module.key}`} className="cursor-pointer text-[14px] font-semibold">{module.label}</label>
-                          <span className={cn('rounded-full px-2 py-0.5 text-[10.5px] font-medium', module.enabled ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-muted text-muted-foreground')}>{module.enabled ? '已启用' : '已禁用'}</span>
+                          <span className={cn('rounded-full px-2 py-0.5 text-[10.5px] font-medium', module.enabled ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-muted text-muted-foreground')}>{module.enabled ? '已启用' : '已禁用'}</span>
                         </div>
                         <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{module.description}</p>
-                        {!module.enabled && module.active > 0 && <p className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-amber-600 dark:text-amber-400"><Loader2 className="h-3 w-3 animate-spin" />仍有操作正在收尾</p>}
+                        {!module.enabled && module.active > 0 && <p className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-amber-700 dark:text-amber-400"><Loader2 className="h-3 w-3 animate-spin" />仍有操作正在收尾</p>}
                       </div>
                       <div className="flex min-h-9 shrink-0 items-center gap-2">
                         {saving && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}

@@ -5,6 +5,9 @@ import type { SeriesPoint, Snapshot } from '../types'
 import { METRIC_OPTIONS, RANGE_OPTIONS } from './constants'
 import { EsxiSeriesChart } from './EsxiSeriesChart'
 import type { MetricKey } from './types'
+import { pageColorSet } from '../../../pages'
+
+const chip = pageColorSet('esxi').chip
 
 // DemoHistorySection 与 HistorySection 视觉等价，但 series 完全由当前 host 静态字段
 // 反推 + 伪随机抖动出来，不打后端。供演示模式使用。
@@ -25,7 +28,7 @@ export function DemoHistorySection({ host }: { host: Snapshot }) {
               className={cn(
                 'rounded-md border px-2 py-0.5 text-[11px] transition-colors',
                 metric === o.value
-                  ? 'border-[#4f89c0]/60 bg-[#4f89c0]/15 text-[#3d6e9d] dark:text-[#9bc1e0]'
+                  ? chip
                   : 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
               )}
             >
@@ -42,7 +45,7 @@ export function DemoHistorySection({ host }: { host: Snapshot }) {
               className={cn(
                 'rounded-md border px-2 py-0.5 text-[11px] transition-colors',
                 range === o.value
-                  ? 'border-[#4f89c0]/60 bg-[#4f89c0]/15 text-[#3d6e9d] dark:text-[#9bc1e0]'
+                  ? chip
                   : 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
               )}
             >

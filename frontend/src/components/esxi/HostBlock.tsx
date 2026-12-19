@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Activity, AlertTriangle, Box, ChevronDown, ChevronUp, Cpu, HardDrive, Network, Server, ShieldCheck, Usb } from 'lucide-react'
 
-import { getColorSet } from '../../colors'
+import { pageColorSet } from '../../pages'
 import { cn } from '../../lib/utils'
 import { Card } from '../ui/card'
 import { fmtDateTime, fmtStaleAge, isStaleSample, useNowTick } from './format'
@@ -17,7 +17,7 @@ import { CPUStaticCard, CPUTempCard, DisksCard, MCECard, NICsCard, PlatformCard,
 export function HostBlock({ host, demo = false }: { host: Snapshot; demo?: boolean }) {
   const [expanded, setExpanded] = useState(false)
   const now = useNowTick()
-  const cs = getColorSet('esxi')
+  const cs = pageColorSet('esxi')
   const sampledAtMs = host.sampled_at ? new Date(host.sampled_at).getTime() : 0
   const isStale = !host.reachable || isStaleSample(host.sampled_at, now)
   const staleAge = sampledAtMs > 0 ? fmtStaleAge(now - sampledAtMs) : ''

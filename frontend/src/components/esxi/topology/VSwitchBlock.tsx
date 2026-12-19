@@ -2,7 +2,6 @@ import {
   COL_GAP,
   COL_W_PG,
   COL_W_UP,
-  LINE_COLOR,
   LINE_ZONE_W,
   PG_HEADER,
   PG_VM_ROW,
@@ -150,7 +149,7 @@ export function VSwitchBlock({
               y1={a.y}
               x2={LINE_ZONE_W}
               y2={a.y}
-              stroke={LINE_COLOR}
+              className="stroke-foreground dark:stroke-muted-foreground"
               strokeWidth={PORT_LINE_W}
               shapeRendering="crispEdges"
             />
@@ -183,7 +182,7 @@ export function VSwitchBlock({
               y1={a.y}
               x2={LINE_ZONE_W}
               y2={a.y}
-              stroke={LINE_COLOR}
+              className="stroke-foreground dark:stroke-muted-foreground"
               strokeWidth={PORT_LINE_W}
               shapeRendering="crispEdges"
             />

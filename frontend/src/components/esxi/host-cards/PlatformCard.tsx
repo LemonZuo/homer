@@ -27,7 +27,7 @@ export function PlatformCard({ p, m, boot }: { p: PlatformInfo; m?: MemoryInfo; 
           k="IPMI"
           v={
             p.ipmi_supported ? (
-              <span className="text-emerald-600 dark:text-emerald-400">支持</span>
+              <span className="text-emerald-700 dark:text-emerald-400">支持</span>
             ) : (
               <span className="text-muted-foreground">不支持</span>
             )

@@ -12,7 +12,7 @@ export function UplinkCard({ up, nic }: { up: string; nic?: NIC }) {
       style={{ width: COL_W_UP, height: UP_CARD_H }}
     >
       <div className="flex items-center gap-1.5 border-b border-border bg-sky-500/10 px-2.5 py-1">
-        <Network className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+        <Network className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400" />
         <span className="text-[12px] font-semibold text-foreground">
           物理适配器
         </span>

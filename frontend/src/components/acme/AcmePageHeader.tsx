@@ -1,6 +1,6 @@
 import { KeyRound, Loader2, Plus, RefreshCw, Server, ShieldCheck } from 'lucide-react'
 
-import { getColorSet } from '../../colors'
+import { pageColorSet } from '../../pages'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/button'
 
@@ -21,7 +21,7 @@ export function AcmePageHeader({
   onOpenDeployTargets,
   onAddDomain,
 }: AcmePageHeaderProps) {
-  const cs = getColorSet('emerald')
+  const cs = pageColorSet('acme')
 
   return (
     <>

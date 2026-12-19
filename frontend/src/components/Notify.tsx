@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Loader2, Plus, RefreshCw } from 'lucide-react'
-import { getColorSet } from '../colors'
+import { pageColorSet } from '../pages'
 import { Button } from './ui/button'
 import { cn } from '../lib/utils'
 import { BindingSection } from './notify/BindingSection'
@@ -11,7 +11,7 @@ import type { Channel } from './notify/types'
 import { useNotifyData } from './notify/useNotifyData'
 
 export default function Notify() {
-  const cs = getColorSet('indigo')
+  const cs = pageColorSet('notify')
   const {
     modules,
     types,

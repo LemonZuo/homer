@@ -1,5 +1,6 @@
 import { Ban, Download, Edit3, Loader2, Play, Send, Trash2 } from 'lucide-react'
-import { avatarColor, getColorSet } from '../../../colors'
+import { avatarColor } from '../../../colors'
+import { pageColorSet } from '../../../pages'
 import { Card } from '../../ui/card'
 import { Button } from '../../ui/button'
 import { cn } from '../../../lib/utils'
@@ -7,7 +8,7 @@ import { FieldRow } from '../FieldRow'
 import { daysUntil, fmtDate } from '../utils'
 import type { Domain } from '../types'
 
-const cs = getColorSet('emerald')
+const cs = pageColorSet('acme')
 
 export function DomainCard({
   d,
@@ -40,12 +41,12 @@ export function DomainCard({
     ? { cls: 'bg-rose-500/10 text-rose-600 dark:text-rose-400', text: '已过期' }
     : expiring
       ? {
-          cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+          cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
           text: `${days} 天到期`,
         }
       : days !== null
         ? {
-            cls: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+            cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
             text: `${days} 天`,
           }
         : { cls: 'bg-muted text-muted-foreground', text: '未签发' }

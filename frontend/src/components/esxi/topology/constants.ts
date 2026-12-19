@@ -27,7 +27,8 @@ export const SW_GAP = 28
 export const VM_ROW_CENTER = 12
 export const VMK_ROW_CENTER = 15
 
-// ESXi UI 实际配色
+// ESXi UI 实际配色。机箱固定浅灰底，所以机箱内部的线可以一直用纯黑；
+// 机箱外的连线槽画在卡片背景上，要跟随主题（见 VSwitchBlock 的 stroke-foreground）。
 export const CHASSIS_BG = '#ccccd0'
 export const CHASSIS_BORDER = '#9a9a9c'
 export const STRIP_BG = '#bababa'
