@@ -29,6 +29,11 @@ type Service struct {
 	deployRetryBackoff time.Duration // 退避基数，实际间隔 = backoff * 已执行次数
 
 	issueMu sync.Mutex // 串行化签发（lego logger / env 是全局状态）
+
+	// 优雅退出：closing 后不再开始新操作，ops 计数进行中的操作与失败告警（见 lifecycle.go）。
+	lifeMu  sync.Mutex
+	closing bool
+	ops     sync.WaitGroup
 }
 
 func (s *Service) SetModules(m *modulecontrol.Manager) { s.modules = m }

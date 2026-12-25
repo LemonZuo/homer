@@ -54,6 +54,11 @@ func (s *Service) issueAsyncWithTicket(domainID int64, kind string, ticket modul
 func (s *Service) runIssue(taskID int64, kind string, d model.ACMEDomain, ticket modulecontrol.Ticket) {
 	s.issueMu.Lock()
 	defer s.issueMu.Unlock()
+	endOp, ok := s.beginOp()
+	if !ok {
+		return
+	}
+	defer endOp()
 	finishOperation, err := ticket.Begin()
 	if err != nil {
 		s.pauseTask(taskID, "模块已停用，重新启用后可手动重试")

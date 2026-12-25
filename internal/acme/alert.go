@@ -27,7 +27,9 @@ func (s *Service) alertFailure(title, body string) {
 	if n == nil {
 		return
 	}
+	s.ops.Add(1) // 退出时等告警发完；调用方自身持有 op，不会与 Shutdown 的 Wait 竞争
 	go func() {
+		defer s.ops.Done()
 		if !n.Enabled() {
 			logx.Warn("acme alert skipped: no channel", "title", title)
 			return

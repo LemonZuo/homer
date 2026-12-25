@@ -110,7 +110,7 @@ go build -ldflags="-s -w" -o bin/server .
 - 日志统一使用 `internal/logx` 的 slog 结构化日志封装，级别由 `LOG_LEVEL` 控制
 - schema 变更必须同时补：
   - `sql/0X_*.sql` 增量迁移脚本，使用存储过程保持幂等（当前编号已到 19）
-  - GORM AutoMigrate 对应模型
+  - GORM 对应模型（启动时 `db.EnsureSchema` 只补缺失的表 / 列 / 索引，不改已有列）
 - pre-commit hook 用 `/opt/module/go/go1.25.0` 跑 gofmt + `go vet`；本机若有更高版本 GOROOT 干扰，用 `env -u GOROOT GOTOOLCHAIN=local PATH=/opt/module/go/go1.25.0/bin:/usr/bin:/bin git commit ...` 绕开 toolchain 自动升级
 - Tailwind 使用 v4，通过 `@import "tailwindcss";` 和 CSS 变量配置；不要新增 `tailwind.config.js`，除非确有必要
 - 前端页面登记在 `frontend/src/pages.ts`，业务页面保持自包含，不恢复声明式 CRUD 模式

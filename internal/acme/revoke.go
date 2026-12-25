@@ -52,6 +52,11 @@ func (s *Service) RevokeAsync(domainID int64) (int64, error) {
 func (s *Service) runRevoke(taskID int64, d model.ACMEDomain, cert model.ACMECert, ticket modulecontrol.Ticket) {
 	s.issueMu.Lock()
 	defer s.issueMu.Unlock()
+	endOp, ok := s.beginOp()
+	if !ok {
+		return
+	}
+	defer endOp()
 	finishOperation, err := ticket.Begin()
 	if err != nil {
 		s.pauseTask(taskID, "模块已停用，启用后请在域名页面核对证书并重新发起吊销")

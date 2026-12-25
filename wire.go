@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -36,13 +37,13 @@ import (
 )
 
 // buildServer 组装全部依赖（DB / notify Hub / service / handler / scheduler / router），
-// 返回可运行的 gin.Engine 与清理函数（停止调度器）。
-func buildServer(cfg *config.Config, frontend fs.FS) (*gin.Engine, func(), error) {
+// 返回可运行的 gin.Engine 与退出函数（停止后台任务并等待进行中的操作，直到 ctx 结束）。
+func buildServer(cfg *config.Config, frontend fs.FS) (*gin.Engine, func(context.Context), error) {
 	gormDB, err := db.New(cfg)
 	if err != nil {
 		return nil, nil, fmt.Errorf("connect db: %w", err)
 	}
-	if err := gormDB.AutoMigrate(
+	if err := db.EnsureSchema(gormDB,
 		&model.ModuleSetting{},
 		&model.BirthdayRemind{},
 		&model.EventReminder{},
@@ -69,7 +70,7 @@ func buildServer(cfg *config.Config, frontend fs.FS) (*gin.Engine, func(), error
 	); err != nil {
 		return nil, nil, fmt.Errorf("migrate: %w", err)
 	}
-	logx.Info("db automigrate done")
+	logx.Info("db schema ensured")
 	modules, err := modulecontrol.New(context.Background(), modulecontrol.NewDBStore(gormDB))
 	if err != nil {
 		return nil, nil, err
@@ -87,7 +88,7 @@ func buildServer(cfg *config.Config, frontend fs.FS) (*gin.Engine, func(), error
 	acmeSvc := buildACMEService(gormDB, cfg)
 	acmeSvc.SetModules(modules)
 	acmeSvc.SetNotifier(hub.For(notify.ModuleACME))
-	if err := acmeSvc.PauseInterruptedTasks(); err != nil {
+	if err := acmeSvc.RecoverInterruptedTasks(); err != nil {
 		return nil, nil, err
 	}
 	upsSvc, upsSampler, upsHosts, upsCreds := buildUPSService(gormDB, cfg, hub)
@@ -110,7 +111,21 @@ func buildServer(cfg *config.Config, frontend fs.FS) (*gin.Engine, func(), error
 	r := router.Setup(gormDB, birthdayNotifier, eventNotifier, cdnopsHandler, certstoreHandler, acmeHandler, bypassHandler, smsHandler, schedulerHandler, notifyHandler, upsHandler, esxiHandler, frontend, modules)
 	r.GET("/healthz", handler.Health(gormDB, sched))
 
-	return r, sched.Stop, nil
+	shutdown := func(ctx context.Context) {
+		var wg sync.WaitGroup
+		wg.Go(func() {
+			if err := sched.Shutdown(ctx); err != nil {
+				logx.Warn("scheduler shutdown incomplete", "err", err)
+			}
+		})
+		wg.Go(func() {
+			if err := acmeSvc.Shutdown(ctx); err != nil {
+				logx.Warn("acme shutdown incomplete", "err", err)
+			}
+		})
+		wg.Wait()
+	}
+	return r, shutdown, nil
 }
 
 // buildACMEService 组装 ACME 依赖图（store / registry / driver / manager / SSE / service）。
@@ -179,7 +194,7 @@ func buildEsxiService(gormDB *gorm.DB, cfg *config.Config, hub *notify.Hub) (*es
 }
 
 // startScheduler 注册后台任务、挂上 jobmonitor（持久化 + 失败告警）并启动，
-// 返回 Scheduler 供调用方 defer Stop。
+// 返回 Scheduler 供调用方退出时 Shutdown。
 func startScheduler(gormDB *gorm.DB, cfg *config.Config, notifier notify.Notifier, eventNotifier notify.Notifier, acmeSvc *acme.Service, upsSvc *upsmon.Service, esxiSvc *esximon.Service, hub *notify.Hub, modules *modulecontrol.Manager) *scheduler.Scheduler {
 	sched := scheduler.New()
 	sched.SetModules(modules)

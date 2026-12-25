@@ -4,6 +4,7 @@
 package scheduler
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"sync"
@@ -64,6 +65,8 @@ type Scheduler struct {
 	obs           Observer
 	failThreshold int
 	modules       *modulecontrol.Manager
+
+	manual sync.WaitGroup // 手动触发的执行不归 cron 管，退出时单独等
 }
 
 // SetModules 在 Start 前注入；业务任务的定时与手动触发共用同一个开关。
@@ -251,7 +254,7 @@ func (s *Scheduler) Trigger(name string) error {
 		return errors.New("任务正在执行中")
 	}
 	j.mu.Unlock()
-	go s.runWithTicket(j, "manual", ticket)
+	s.manual.Go(func() { s.runWithTicket(j, "manual", ticket) })
 	return nil
 }
 
@@ -304,4 +307,21 @@ func (s *Scheduler) Jobs() []JobView {
 }
 
 func (s *Scheduler) Start() { s.c.Start() }
-func (s *Scheduler) Stop()  { s.c.Stop() }
+
+// Shutdown 不再触发新任务，并等待执行中的任务（cron 与手动）收尾，直到 ctx 结束。
+func (s *Scheduler) Shutdown(ctx context.Context) error {
+	cronDone := s.c.Stop().Done()
+	manualDone := make(chan struct{})
+	go func() {
+		s.manual.Wait()
+		close(manualDone)
+	}()
+	for _, done := range []<-chan struct{}{cronDone, manualDone} {
+		select {
+		case <-done:
+		case <-ctx.Done():
+			return fmt.Errorf("仍有调度任务未结束：%w", ctx.Err())
+		}
+	}
+	return nil
+}

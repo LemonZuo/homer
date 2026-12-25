@@ -3,6 +3,8 @@ services:
     image: ${IMAGE:-ghcr.io/lemonzuo/homer:latest}
     container_name: homer
     restart: unless-stopped
+    # homer 收到 SIGTERM 后最多用 25s 收尾（进行中的证书部署等），留出余量再强杀
+    stop_grace_period: 30s
     ports:
       - "${HOST_PORT:-8081}:${SERVER_PORT:-8081}"
     environment:

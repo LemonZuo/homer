@@ -16,7 +16,7 @@ import (
 // BoolFlag）直接不进 INSERT，可解析的 tag 默认值（如 `default:5`）连结构体一起被替换。于是新建时
 // 关掉「启用」、短信选「无(0)」、提前 0 天都会被推翻成默认值；Select("*") 也绕不开。
 //
-// 这里不去掉 tag（去掉会让 AutoMigrate 改列默认值），而是先记下这些零值，Create 后在同一事务里
+// 这里不去掉 tag（兜底建表 / 加列时靠它声明列默认值），而是先记下这些零值，Create 后在同一事务里
 // 按原值写回，并把结构体恢复成调用方给的值。只支持单条结构体指针。
 func CreateKeepZero(db *gorm.DB, value any) error {
 	stmt := &gorm.Statement{DB: db}
@@ -44,7 +44,8 @@ func CreateKeepZero(db *gorm.DB, value any) error {
 				return err
 			}
 		}
-		return tx.Model(value).UpdateColumns(zeros).Error
+		// 不用 UpdateColumns：它不写 updated_at，会触发列上的 ON UPDATE，被改成 MySQL 时区的时间。
+		return tx.Model(value).Updates(zeros).Error
 	})
 }
 

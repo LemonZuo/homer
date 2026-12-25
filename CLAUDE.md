@@ -105,5 +105,5 @@ go build -ldflags="-s -w" -o bin/server .   # -s -w 去掉符号表/调试信息
 - 默认面向可信网络环境；如证书等模块需要回连外网，应明确文档化端口暴露范围
 - 后台任务（cron / 续期 worker / 部署重试等）集中在 `internal/scheduler/`，主进程内启动，单 binary 不引入额外组件；任务失败计数走 `internal/jobmonitor/`
 - 日志统一走 `internal/logx`（slog 结构化），级别由 `LOG_LEVEL` env 控制
-- schema 变更走「`sql/0X_*.sql` 增量脚本 + GORM AutoMigrate」双轨：两边都要补，迁移脚本用存储过程做幂等
+- schema 变更走「`sql/0X_*.sql` 增量脚本 + GORM 模型」双轨：两边都要补，迁移脚本用存储过程做幂等；启动时 `db.EnsureSchema` 只补缺失的表 / 列 / 索引，不改已有列
 - Tailwind 用的是 v4（`@import "tailwindcss";`），没有 `tailwind.config.js`，配置通过 CSS 变量即可

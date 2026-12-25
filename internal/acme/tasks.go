@@ -2,12 +2,14 @@ package acme
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
 	"github.com/LemonZuo/homer/internal/logx"
 	"github.com/LemonZuo/homer/internal/model"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // ListTasks 任务流水分页（按 id 倒序），返回当前页数据与总条数。
@@ -39,7 +41,7 @@ func (s *Service) ListTasks(page, pageSize int, status string) ([]model.ACMEIssu
 
 func (s *Service) pauseTask(id int64, reason string) {
 	res := s.db.Model(&model.ACMEIssueTask{}).Where("id = ? AND status IN ?", id, []string{"pending", "retrying"}).
-		Updates(map[string]any{"status": "paused", "error_msg": reason, "log_text": gorm.Expr("CONCAT(COALESCE(log_text, ''), ?)", "\n"+reason+"\n"), "finished_at": time.Now(), "next_retry_at": nil})
+		Updates(map[string]any{"status": "paused", "error_msg": reason, "log_text": appendLogText(reason), "finished_at": time.Now(), "next_retry_at": nil})
 	if res.Error != nil {
 		logx.Error("pause acme task failed", "task", id, "err", res.Error)
 	}
@@ -71,11 +73,63 @@ func (s *Service) writeTaskFinal(id int64, fields map[string]any) {
 	}
 }
 
-// 进程重启后原 goroutine 不存在，保留任务供手动重试，不把中断任务显示成永久运行中。
-func (s *Service) PauseInterruptedTasks() error {
+// RecoverInterruptedTasks 启动时处理上次进程遗留的 pending / running 任务（原 goroutine 已不存在）：
+//   - 部署配置触发的部署：转 retrying，由 acme-deploy-retry cron 接着部署。此时新证书已入库，
+//     续期检查不会再触发，停在 paused 会让目标机器一直用旧证书直到过期。
+//   - 执行次数已用尽的部署：置为失败并告警。不额外加次数，避免部署本身拖垮进程时反复重启重试。
+//   - 签发 / 续期 / 吊销，以及模块停用期间遗留的部署：转 paused，由用户核对后重试。
+func (s *Service) RecoverInterruptedTasks() error {
+	interrupted := func() *gorm.DB {
+		return s.db.Model(&model.ACMEIssueTask{}).Where("status IN ?", []string{"pending", "running"})
+	}
+	if s.modules.Enabled("acme") {
+		var exhausted []model.ACMEIssueTask
+		if err := interrupted().Where("config_id > 0 AND attempt >= max_attempt").Find(&exhausted).Error; err != nil {
+			return err
+		}
+		for _, t := range exhausted {
+			s.failInterruptedDeploy(t)
+		}
+
+		reason := "进程重启中断了本次部署，已安排自动重试"
+		res := interrupted().Where("config_id > 0 AND attempt < max_attempt").
+			Updates(map[string]any{"status": "retrying", "error_msg": reason, "log_text": appendLogText(reason), "next_retry_at": time.Now()})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected > 0 {
+			logx.Warn("acme interrupted deploys rescheduled", "count", res.RowsAffected)
+		}
+	}
+
 	reason := "进程已重启，任务已暂停；请核对实际结果后重新发起操作"
-	return s.db.Model(&model.ACMEIssueTask{}).Where("status IN ?", []string{"pending", "running"}).
-		Updates(map[string]any{"status": "paused", "error_msg": reason, "log_text": gorm.Expr("CONCAT(COALESCE(log_text, ''), ?)", "\n"+reason+"\n"), "finished_at": time.Now(), "next_retry_at": nil}).Error
+	return interrupted().
+		Updates(map[string]any{"status": "paused", "error_msg": reason, "log_text": appendLogText(reason), "finished_at": time.Now(), "next_retry_at": nil}).Error
+}
+
+// failInterruptedDeploy 最后一次尝试被进程重启打断：终态失败并告警。
+func (s *Service) failInterruptedDeploy(t model.ACMEIssueTask) {
+	reason := "进程重启中断了最后一次部署尝试，不再自动重试；请核对目标机器上的证书后手动重试"
+	logx.Error("acme deploy interrupted on last attempt", "task", t.ID, "domain", t.MainDomain,
+		"config_id", t.ConfigID, "attempt", t.Attempt, "max_attempt", t.MaxAttempt)
+	s.writeTaskFinal(t.ID, map[string]any{
+		"status":        "failed",
+		"error_msg":     reason,
+		"log_text":      appendLogText(reason),
+		"finished_at":   time.Now(),
+		"next_retry_at": nil,
+	})
+	configName := fmt.Sprintf("#%d", t.ConfigID)
+	if cfg, err := s.deployConfigs.Get(t.ConfigID); err == nil {
+		configName = deployConfigName(*cfg)
+	}
+	s.alertDeployFailed(t.ID, t.MainDomain, "", configName,
+		fmt.Sprintf("已尝试 %d/%d 次", t.Attempt, t.MaxAttempt), errors.New(reason))
+}
+
+// appendLogText 在任务已有日志后追加一行说明。
+func appendLogText(line string) clause.Expr {
+	return gorm.Expr("CONCAT(COALESCE(log_text, ''), ?)", "\n"+line+"\n")
 }
 
 func (s *Service) RetryTaskNow(id int64) error {

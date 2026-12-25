@@ -29,17 +29,17 @@ mysql -uroot -p homer < sql/00_schema.sql
 按编号顺序执行增量脚本：
 
 ```sh
-for f in sql/0[1-9]_*.sql; do
+for f in sql/0[1-9]_*.sql sql/[1-9][0-9]_*.sql; do
   echo ">>> $f"
-  mysql -uroot -p homer < "$f"
+  mysql -uroot -p --default-character-set=utf8mb4 homer < "$f"
 done
 ```
 
-所有 `0X_*.sql` 都用存储过程做幂等保护，可重复执行无副作用。当前增量脚本清单见 [development.md#sql-与-automigrate双轨](development.md#sql-与-automigrate双轨)。
+两段通配符覆盖 `01`~`99` 并排除会清表的 `00_schema.sql`。`03` 及之后的脚本整批重复执行无副作用；`01`、`02` 没有幂等保护，已执行过的库会报「表不存在」「Duplicate column」，忽略即可，循环会继续执行后面的脚本。当前增量脚本清单见 [development.md#sql-与-automigrate双轨](development.md#sql-与-automigrate双轨)。
 
 ### AutoMigrate
 
-后端启动时会对 22 张业务表执行 `AutoMigrate`（含 ACME / 通知 / 调度 / SMS / UPS / ESXi 全系列），仅做**追加式**变更（加列、加索引），不会执行 drop。此层为兜底，避免因漏执行迁移导致启动失败。**真正的 schema 变更仍须落到 `sql/0X_*.sql`**，不可仅依赖 AutoMigrate。
+后端启动时会检查 23 张业务表（含 ACME / 通知 / 调度 / SMS / UPS / ESXi 全系列），仅做**追加式**变更：补缺失的表、列、索引，不修改已有列，也不会 drop（`internal/db/migrate.go` 的 `EnsureSchema`，不使用 GORM 自带的 `AutoMigrate`，后者会改写已有列）。此层为兜底，避免因漏执行迁移导致启动失败。**真正的 schema 变更仍须落到 `sql/0X_*.sql`**，不可仅依赖启动兜底。
 
 ## Docker Compose
 
@@ -135,8 +135,9 @@ docker compose up -d
 `up -d` 检测到镜像变化会重建容器。建议升级前：
 
 1. **备份数据库**（`mysqldump`），跨 minor 版本升级前尤其重要。
-2. **检查 `sql/` 目录是否新增 0X 增量脚本**：升级到新版本后，对照 `git diff` 查看 `sql/` 是否新增 `0X_*.sql`；若有，先在数据库上执行完再 `up -d`。AutoMigrate 仅为兜底，schema 调整（例如索引去重）单靠它会出现不一致。
-3. 重启后通过 `docker compose logs -f homer | head -50` 确认 `homer starting → connect db → migrate → register scheduler job → http listening` 序列完整。
+2. **检查 `sql/` 目录是否新增 0X 增量脚本**：升级到新版本后，对照 `git diff` 查看 `sql/` 是否新增 `0X_*.sql`；若有，先在数据库上执行完再 `up -d`。启动时的结构检查仅为兜底，只补缺失的表 / 列 / 索引；改列定义、迁移数据、索引去重都只能靠脚本。
+3. 停止容器时 Homer 会先收尾进行中的操作（最多 25 秒，`stop_grace_period` 须大于该值）；没来得及完成的证书部署在新进程启动后自动重试，见 [modules.md#生效与恢复](modules.md#生效与恢复)。
+4. 重启后通过 `docker compose logs -f homer | head -50` 确认 `homer starting → connect db → migrate → register scheduler job → http listening` 序列完整。
 
 ### 8. 镜像
 

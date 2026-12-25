@@ -175,13 +175,13 @@ cp .env.example .env
 1. `config.Load()` → `logx.Init` → 日志打印 `homer starting`
 2. `fs.Sub(frontendFS, "frontend/dist")`（embed），失败 fatal
 3. `db.New(cfg)` 连 MySQL，失败 fatal
-4. `gormDB.AutoMigrate(...)` 22 张业务表（birthday / event / sms / notify / scheduler / ACME 全系列 / ssh_credential / UPS host+credential+sample+state / ESXi host+credential+sample+state），失败 fatal
+4. `db.EnsureSchema(...)` 兜底补齐 23 张业务表的缺失表 / 列 / 索引（module_setting / birthday / event / sms / notify / scheduler / ACME 全系列 / ssh_credential / UPS host+credential+sample+state / ESXi host+credential+sample+state），失败 fatal
 5. `notify.NewHub(db)` + `notify.NewStore(db)`
 6. `cdnops` / `certstore` service 构造（AK/SK 留空时标记未配置）
 7. `buildACMEService` 注册 4 个 deploy driver（ssh / safeline / alicas / fnos）；`upsmon` / `esximon` 各装配 sampler + service + handler
 8. `startScheduler` 注册 8 个 cron job（birthday / event / acme-renew / acme-deploy-retry / ups-sample / ups-cleanup / esxi-sample / esxi-cleanup）→ `mon.Hydrate(sched)` 预热历史 → `sched.Start()`，任一注册失败 fatal
 9. `router.Setup(...)` 装 API + SPA fallback，再追加 `GET /healthz`
-10. `srv.Run(":<SERVER_PORT>")`；退出时 `sched.Stop()`
+10. `http.Server` 监听 `:<SERVER_PORT>`；收到 SIGINT / SIGTERM 后优雅退出，总时限 25 秒：结束 SSE 并停止接收请求 → 停止 cron、等待执行中的任务 → 等待进行中的证书操作。收尾期间再次收到信号则立即退出
 
 **可选启用清单**（env 不填即降级）：
 
@@ -192,7 +192,7 @@ cp .env.example .env
 
 ## SQL 与 AutoMigrate（双轨）
 
-Schema 变更采取**双轨并行**：GORM `AutoMigrate` + `sql/` 增量脚本，两边均需同步维护，避免历史库被 AutoMigrate 隐式改动导致问题。
+Schema 变更采取**双轨并行**：GORM 模型（启动时由 `EnsureSchema` 补缺失的表、列、索引）+ `sql/` 增量脚本，两边均需同步维护。改列类型、长度、默认值、可空性只能靠 `sql/` 脚本，启动时不会改动已有列。
 
 `sql/` 目录文件：
 
@@ -221,9 +221,9 @@ Schema 变更采取**双轨并行**：GORM `AutoMigrate` + `sql/` 增量脚本�
 | `20_birthday_lunar_normalize.sql` | 农历生日老 hutool 写法「一月 / 十一月 / 十二月」规范为「正月 / 冬月 / 腊月」（纯数据 UPDATE） |
 | `21_acme_domain_created_at_backfill.sql` | 回填被编辑清零的 `acme_domain.created_at`（取最早任务 / 证书 / 更新时间近似；纯数据 UPDATE） |
 
-`0X_*.sql` 的 DDL 全部通过存储过程实现幂等保护（纯数据脚本靠 WHERE 条件幂等），重复执行无副作用。新库按编号依次执行即可（也可仅执行 00，跳过 0X，因 00 已包含最新列）。已有数据的库仅执行 0X 增量脚本。
+`04` 及之后脚本的 DDL 通过存储过程或 `IF NOT EXISTS` 实现幂等保护（纯数据脚本靠 WHERE 条件幂等），重复执行无副作用；`01`~`03` 是早期脚本，没有幂等保护（`03` 重复加的列会被 `06` 删掉）。新库按编号依次执行即可（也可仅执行 00，跳过 0X，因 00 已包含最新列）。已有数据的库仅执行 0X 增量脚本。
 
-启动时 AutoMigrate 只会按 GORM tag 进行加列/加索引等**追加式**变更，不会 drop。因此 `sql/00_schema.sql` 不应放入启动流程，需手动执行。
+启动时 `EnsureSchema` 只按 GORM tag 做建表 / 加列 / 加索引等**追加式**变更，不会改已有列，也不会 drop。因此 `sql/00_schema.sql` 不应放入启动流程，需手动执行。
 
 ## 本地开发
 

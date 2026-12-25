@@ -198,6 +198,11 @@ func deployTaskKind(kind string) string {
 func (s *Service) runDeploy(taskID int64, d model.ACMEDomain, cert model.ACMECert, target model.ACMEDeployTarget, cfg model.ACMEDeployConfig, ticket modulecontrol.Ticket) {
 	s.issueMu.Lock()
 	defer s.issueMu.Unlock()
+	endOp, ok := s.beginOp()
+	if !ok {
+		return
+	}
+	defer endOp()
 	finishOperation, err := ticket.Begin()
 	if err != nil {
 		s.pauseTask(taskID, "模块已停用，重新启用后可手动重试")
@@ -380,6 +385,11 @@ func (s *Service) RetryDeployTaskNow(taskID int64) error {
 // 只扫 status='retrying' 且 next_retry_at<=now 的行（历史数据无此状态，零影响），
 // 双保险再校验 attempt<max_attempt 且 config_id>0。返回本轮拉起的任务数。
 func (s *Service) RetryDeployTasks() (int, error) {
+	endOp, ok := s.beginOp()
+	if !ok {
+		return 0, nil
+	}
+	defer endOp()
 	ticket, err := s.modules.Ticket("acme")
 	if err != nil {
 		return 0, err
